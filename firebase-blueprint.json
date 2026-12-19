@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Menu item displayed across customer storefront, iPad kiosk, and cashier POS.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2,
+          "description": "Arabic dish name"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 320,
+          "description": "Short culinary description"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["grills", "burgers", "sides", "drinks", "desserts"],
+          "description": "Menu category identifier"
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in SAR"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Relative asset path or empty string for typographic card fallback"
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the item can currently be ordered"
+        },
+        "prepMinutes": {
+          "type": "number",
+          "description": "Estimated kitchen preparation time in minutes"
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Short POS SKU code"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering weight"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlight in storefront featured section"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification"
+        }
+      },
+      "required": ["name", "category", "price", "available", "prepMinutes", "sku", "sortOrder", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full commercial order document created by storefront, iPad kiosk, or cashier POS.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "number",
+          "description": "Sequential-style human readable ticket number (e.g. 1042)"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["storefront", "kiosk", "pos"],
+          "description": "Originating sales channel"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["dine_in", "takeaway", "delivery"],
+          "description": "Fulfillment type"
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional table label for dine-in orders"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded array (max 30) of ordered items with quantities, unit prices, options, and notes"
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Pre-discount pre-tax subtotal"
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Applied discount amount"
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "VAT tax amount"
+        },
+        "total": {
+          "type": "number",
+          "description": "Final payable amount"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "card", "cod", "transfer"],
+          "description": "Chosen payment method"
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "Cash or card tendered amount"
+        },
+        "changeDue": {
+          "type": "number",
+          "description": "Change due back to customer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "ready", "completed", "cancelled"],
+          "description": "Kitchen fulfillment status"
+        },
+        "kitchenNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "General kitchen instruction"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of signed-in creator or guest"
+        },
+        "printCount": {
+          "type": "number",
+          "description": "Number of thermal kitchen tickets printed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last status or print update"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "source",
+        "orderType",
+        "items",
+        "subtotal",
+        "discountAmount",
+        "taxAmount",
+        "total",
+        "paymentMethod",
+        "amountPaid",
+        "changeDue",
+        "status",
+        "ownerId",
+        "printCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderCustomerInfo": {
+      "title": "OrderCustomerInfo",
+      "description": "Isolated PII subcollection document for customer name, phone, and delivery address.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["customerName", "ownerId"]
+    },
+    "OrderStatus": {
+      "title": "OrderStatus",
+      "description": "Public zero-PII ticket tracking status document looked up by exact orderId.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "ready", "completed", "cancelled"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["storefront", "kiosk", "pos"]
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["dine_in", "takeaway", "delivery"]
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderNumber", "status", "source", "orderType", "itemCount", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global restaurant and thermal printer configuration document.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "branchName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "taxNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "taxRatePercent": {
+          "type": "number"
+        },
+        "taxInclusive": {
+          "type": "boolean"
+        },
+        "paperWidth": {
+          "type": "string",
+          "enum": ["80mm", "58mm"]
+        },
+        "autoPrintEnabled": {
+          "type": "boolean"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "receiptFooter": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["storeName", "currency", "taxRatePercent", "taxInclusive", "paperWidth", "autoPrintEnabled", "soundEnabled", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authorized cashier or kitchen operator record.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "cashier", "kitchen"]
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": ["displayName", "role", "active"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable menu catalog writable only by verified admins/staff."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Kitchen and POS orders. List/read restricted to verified staff/admin or order owner; validated create open to storefront/kiosk/POS."
+    },
+    "/orders/{orderId}/customer/info": {
+      "schema": { "$ref": "#/entities/OrderCustomerInfo" },
+      "description": "Split PII subcollection isolating customer name, phone, and address from the main order document."
+    },
+    "/orderStatus/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderStatus" },
+      "description": "Zero-PII order status document allowing exact-ID live tracking without listing other orders."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store profile, tax rate, and thermal printer configuration."
+    },
+    "/staff/{userId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Verified staff accounts authorized for POS and Kitchen Display access."
+    }
+  }
+}
