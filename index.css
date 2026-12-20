@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Readex Pro", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-accent: var(--theme-accent, #d97706);
+}
+
+:root {
+  --theme-bg: #f6f7f8;
+  --theme-nav: #0f172a;
+  --theme-accent: #f59e0b;
+  --theme-accent-text: #0f172a;
+  --theme-welcome-bg: #0f172a;
+  --theme-welcome-title: #fbbf24;
+  --theme-welcome-sub: #cbd5e1;
+}
+
+.dark {
+  --theme-bg: #0b1120;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--theme-bg);
+    color: #0f172a;
+  }
+
+  html.dark {
+    background-color: #0b1120;
+    color: #f8fafc;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-nav {
+  background-color: var(--theme-nav);
+}
+
+.theme-welcome {
+  background-color: var(--theme-welcome-bg);
+}
+
+.theme-welcome-title {
+  color: var(--theme-welcome-title);
+}
+
+.theme-welcome-sub {
+  color: var(--theme-welcome-sub);
+}
+
+.theme-accent-bg {
+  background-color: var(--theme-accent);
+  color: var(--theme-accent-text);
+}
+
+.theme-accent-text {
+  color: var(--theme-accent);
+}
+
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* High-Contrast B&W Thermal Receipt Print Styling (80mm / 58mm) */
+#thermal-print-portal {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  body.print-58mm {
+    --thermal-width: 58mm;
+  }
+
+  body.print-58mm @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: var(--thermal-width, 80mm) !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  #thermal-print-portal {
+    display: block !important;
+    width: var(--thermal-width, 80mm) !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: "IBM Plex Sans Arabic", "IBM Plex Mono", monospace !important;
+    direction: ltr !important;
+    filter: grayscale(100%) contrast(150%);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
